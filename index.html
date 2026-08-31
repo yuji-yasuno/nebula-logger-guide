@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Nebula Logger 導入ガイド</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F6F2;--sf:#F9F8F5;--bd:#E5E2D9;--tx:#28251D;--mu:#7A7974;--p:#01696F;--ok:#437A22;--code:#1C1B19}
+@media(prefers-color-scheme:dark){:root{--bg:#171614;--sf:#1C1B19;--bd:#2D2B28;--tx:#E8E7E3;--mu:#9A9995;--p:#4F98A3;--ok:#6DAA45;--code:#0F0E0D}}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--tx);line-height:1.75}
+a{color:var(--p)}header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--bd);padding:14px 24px}main{max-width:960px;margin:0 auto;padding:48px 24px}h1{font-size:42px;line-height:1.2}h2{margin-top:48px}.lead{color:var(--mu);font-size:18px}table{width:100%;border-collapse:collapse;background:var(--sf)}th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left}.ok{color:var(--ok);font-weight:600}pre{background:var(--code);color:#eee;padding:16px;border-radius:12px;overflow:auto}code{font-family:ui-monospace,monospace}p code,li code{background:#E0EEEE;padding:1px 6px;border-radius:4px;color:var(--p)} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px}.card p{color:var(--mu);margin:0}footer{padding:24px;text-align:center;color:var(--mu);border-top:1px solid var(--bd)}
+</style></head>
+<body>
+<header><b>NEBULA LOGGER</b> · v4.19.5</header>
+<main>
+<h1>標準デバッグログを永続的なジャーナルへ。</h1>
+<p class="lead">Nebula Logger は Apex / LWC / Flow / OmniStudio 対応の Salesforce 専用オープンソースログ管理フレームワークです。</p>
+<h2>概要</h2>
+<table><thead><tr><th>項目</th><th>標準デバッグ</th><th>Nebula Logger</th></tr></thead>
+<tbody>
+<tr><td>保存</td><td>7日</td><td class="ok">柔軟</td></tr>
+<tr><td>対応</td><td>Apex</td><td class="ok">Apex / LWC / Flow</td></tr>
+<tr><td>エラー時</td><td>消失</td><td class="ok">Platform Event で保護</td></tr>
+</tbody></table>
+<h2>導入</h2>
+<ol>
+<li>Unlocked Package を選択</li>
+<li>v4.19.5 <code>04tg7000000IzRdAAK</code> を Admins Only でインストール（<a href="https://test.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000IzRdAAK">Sandbox</a> / <a href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tg7000000IzRdAAK">本番</a>）</li>
+<li>LoggerAdmin / Viewer / Creator / EndUser を割当。自動化ユーザーには Creator</li>
+<li>Logger Settings 組織デフォルトを作成（本番: WARN + EVENT_BUS + 30日）</li>
+<li>動作確認</li>
+</ol>
+<pre>sf package install --wait 20 --security-type AdminsOnly --package 04tg7000000IzRdAAK
+
+Logger.info('Hello, Nebula Logger!');
+Logger.saveLog();</pre>
+<p>v4.19.5 は Summer '26 Flow の NullPointerException を修正しています。</p>
+<h2>ログ記録</h2>
+<pre>Logger.setScenario('Account-Update');
+Logger.info('処理開始').setRecord(acc);
+Logger.saveLog();</pre>
+<p>LWC: <code>import { createLogger } from 'c/logger'</code> 。Flow: FlowLogEntry / FlowRecordLogEntry。ループ内 saveLog() は禁止。</p>
+<h2>確認と BP</h2>
+<div class="grid">
+<div class="card"><h3>Logger Console</h3><p>Log__c / LogEntry__c</p></div>
+<div class="card"><h3>Related Log Entries</h3><p>レコードページ LWC</p></div>
+<div class="card"><h3>saveLog は1回</h3><p>末尾で保存。本番は WARN</p></div>
+</div>
+<p><a href="https://github.com/jongpie/NebulaLogger">公式リポ</a> ・ <a href="https://github.com/jongpie/NebulaLogger/wiki">Wiki</a></p>
+</main>
+<footer>2026-08-31 · Nebula Logger v4.19.5</footer>
+</body></html>
